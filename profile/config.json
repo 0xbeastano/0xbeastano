@@ -1,0 +1,49 @@
+{
+  "username": "0xbeastano",
+  "name": "Pranit Patil",
+  "headline": "AI Automation Engineer",
+  "location": "Pune, Maharashtra, India",
+  "email": "pranit17patil@gmail.com",
+  "website": "https://pranit-portfolio-taupe.vercel.app",
+  "about": "Production-grade AI automation and agentic systems.",
+  "avatar": "avatar.jpg",
+  "links": [
+    {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/pranit-patil",
+      "icon": "linkedin"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/0xbeastano",
+      "icon": "github"
+    },
+    {
+      "label": "Portfolio",
+      "url": "https://pranit-portfolio-taupe.vercel.app",
+      "icon": "globe"
+    }
+  ],
+  "skills": [
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "n8n",
+    "OpenAI",
+    "Claude"
+  ],
+  "colors": {
+    "background": "#0D1117",
+    "surface": "#161B22",
+    "accent": "#8B5CF6",
+    "accentTwo": "#6D28D9",
+    "text": "#F8FAFC",
+    "muted": "#C4B5FD"
+  }
+}

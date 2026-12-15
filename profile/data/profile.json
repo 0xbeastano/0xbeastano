@@ -1,0 +1,147 @@
+{
+  "config": {
+    "username": "0xbeastano",
+    "name": "Pranit Patil",
+    "headline": "AI Automation Engineer",
+    "location": "Pune, Maharashtra, India",
+    "email": "pranit17patil@gmail.com",
+    "website": "https://pranit-portfolio-taupe.vercel.app",
+    "about": "Production-grade AI automation and agentic systems.",
+    "avatar": "avatar.jpg",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "url": "https://linkedin.com/in/pranit-patil",
+        "icon": "linkedin"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/0xbeastano",
+        "icon": "github"
+      },
+      {
+        "label": "Portfolio",
+        "url": "https://pranit-portfolio-taupe.vercel.app",
+        "icon": "globe"
+      }
+    ],
+    "skills": [
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "FastAPI",
+      "PostgreSQL",
+      "Docker",
+      "n8n",
+      "OpenAI",
+      "Claude"
+    ],
+    "colors": {
+      "background": "#0D1117",
+      "surface": "#161B22",
+      "accent": "#8B5CF6",
+      "accentTwo": "#6D28D9",
+      "text": "#F8FAFC",
+      "muted": "#C4B5FD"
+    }
+  },
+  "github": {
+    "login": "0xbeastano",
+    "name": "Pranit Patil",
+    "bio": null,
+    "avatarUrl": "https://avatars.githubusercontent.com/u/67574963?v=4",
+    "followers": 0,
+    "following": 2,
+    "publicRepos": 12,
+    "stars": 1,
+    "forks": 0
+  },
+  "languages": [
+    {
+      "name": "JavaScript",
+      "bytes": 1472558
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 1126145
+    },
+    {
+      "name": "HTML",
+      "bytes": 726571
+    },
+    {
+      "name": "Python",
+      "bytes": 561207
+    },
+    {
+      "name": "CSS",
+      "bytes": 64526
+    },
+    {
+      "name": "Shell",
+      "bytes": 21329
+    },
+    {
+      "name": "PowerShell",
+      "bytes": 10552
+    },
+    {
+      "name": "Batchfile",
+      "bytes": 2824
+    }
+  ],
+  "topRepositories": [
+    {
+      "name": "lapscore",
+      "description": "Free PC health monitor for Windows — battery life in years, AI session tracking, fleet monitoring. No cloud. No account.",
+      "url": "https://github.com/0xbeastano/lapscore",
+      "stars": 1,
+      "forks": 0,
+      "language": "JavaScript"
+    },
+    {
+      "name": "scriptreel-ai-documentary-maker",
+      "description": "ScriptReel: open-source AI documentary maker. Turn a script into long-form YouTube videos, Shorts and Reels, storyboards and motion graphics with captions. HTML to video with HyperFrames, free Kokoro narration, Whisper timing and Gemini images. Works with AI agents.",
+      "url": "https://github.com/0xbeastano/scriptreel-ai-documentary-maker",
+      "stars": 0,
+      "forks": 0,
+      "language": "Python"
+    },
+    {
+      "name": "second-brain-os-system",
+      "description": "Second Brain OS System — Portable AI Second Brain & Multi-Engine Beat/Reel Generation OS for Wylth",
+      "url": "https://github.com/0xbeastano/second-brain-os-system",
+      "stars": 0,
+      "forks": 0,
+      "language": "JavaScript"
+    },
+    {
+      "name": "CandidateLens",
+      "description": null,
+      "url": "https://github.com/0xbeastano/CandidateLens",
+      "stars": 0,
+      "forks": 0,
+      "language": "TypeScript"
+    },
+    {
+      "name": "copydeck",
+      "description": null,
+      "url": "https://github.com/0xbeastano/copydeck",
+      "stars": 0,
+      "forks": 0,
+      "language": "TypeScript"
+    },
+    {
+      "name": "0xbeastano",
+      "description": "GitHub Profile README",
+      "url": "https://github.com/0xbeastano/0xbeastano",
+      "stars": 0,
+      "forks": 0,
+      "language": null
+    }
+  ],
+  "fetchedAt": "2026-12-15T19:02:34.872Z"
+}
