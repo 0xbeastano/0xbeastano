@@ -1,0 +1,85 @@
+{
+  "username": "0xbeastano",
+  "name": "PRANIT",
+  "role": "AI Automation Engineer · Voice AI & Agentic Systems",
+  "location": "Pune, India",
+  "avatar": "avatar.jpg",
+  "footer": "built from squares · refreshed daily by GitHub Actions",
+
+  "about": [
+    { "message": "feat: shipping Vapi voice agents + n8n pipelines at thinkAIQ", "date": "today" },
+    { "message": "learn: LangGraph for production agentic pipelines", "date": "this week" },
+    { "message": "release: LapScore, a privacy-first PC health monitor", "date": "last month" },
+    { "message": "init: started automating workflows with Deluge + SQL", "date": "Dec 2024" }
+  ],
+
+  "stack": [
+    { "name": "n8n", "icon": "n8n" },
+    { "name": "Vapi", "icon": "vapi" },
+    { "name": "ElevenLabs", "icon": "elevenlabs" },
+    { "name": "OpenAI", "icon": "openai", "initials": "AI" },
+    { "name": "Claude", "icon": "claude" },
+    { "name": "Gemini", "icon": "googlegemini" },
+    { "name": "Python", "icon": "python" },
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "React", "icon": "react" },
+    { "name": "Next.js", "icon": "nextdotjs" },
+    { "name": "FastAPI", "icon": "fastapi" },
+    { "name": "Supabase", "icon": "supabase" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Three.js", "icon": "threedotjs" },
+    { "name": "Electron", "icon": "electron" }
+  ],
+
+  "projects": [
+    {
+      "name": "real-estate-ai-marketing-system",
+      "url": "https://github.com/0xbeastano/real-estate-ai-marketing-system",
+      "description": "Inbound voice agent that qualifies real estate leads, books calls and syncs every outcome to the CRM.",
+      "language": "JavaScript",
+      "tags": ["vapi", "n8n", "crm"]
+    },
+    {
+      "name": "hvac-ai-voice",
+      "url": "https://github.com/0xbeastano/hvac-ai-voice",
+      "description": "AI voice dispatcher that sorts HVAC jobs by urgency and books technicians without a human.",
+      "language": "TypeScript",
+      "tags": ["voice-ai", "nextjs"]
+    },
+    {
+      "name": "copydeck",
+      "url": "https://github.com/0xbeastano/copydeck",
+      "description": "AI copywriting SaaS that turns a brief into a full marketing copy deck in minutes.",
+      "language": "TypeScript",
+      "tags": ["saas", "supabase", "llm"]
+    },
+    {
+      "name": "lapscore",
+      "url": "https://github.com/0xbeastano/lapscore",
+      "description": "Local-only Windows app that tracks battery life in years and AI-session load. No cloud, no account.",
+      "language": "JavaScript",
+      "tags": ["electron", "privacy"]
+    }
+  ],
+
+  "links": [
+    { "label": "Portfolio", "url": "https://pranit-portfolio-taupe.vercel.app", "icon": "line:globe" },
+    { "label": "GitHub", "url": "https://github.com/0xbeastano", "icon": "github" },
+    { "label": "LinkedIn", "url": "https://linkedin.com/in/pranit-patil", "icon": "linkedin", "initials": "in" },
+    { "label": "Email", "url": "mailto:pranit17patil@gmail.com", "icon": "line:mail" }
+  ],
+
+  "hideLanguages": [],
+
+  "theme": {
+    "light": {
+      "card": "#F8F6FD", "border": "#E4DDF7", "text": "#15101F", "sub": "#6B6280",
+      "squares": ["#EFEAFB", "#D9CCFB", "#B39BF7", "#8B5CF6", "#5B21B6"]
+    },
+    "dark": {
+      "card": "#0D0A14", "border": "#241B38", "text": "#F4F0FF", "sub": "#A59CC0",
+      "squares": ["#161022", "#2E1A5C", "#4C2A9E", "#8B5CF6", "#C4B5FD"]
+    }
+  }
+}
