@@ -8,59 +8,82 @@
   "footer": "built from squares · refreshed daily by GitHub Actions",
 
   "about": [
-    { "message": "feat: shipping Vapi voice agents + n8n pipelines at thinkAIQ", "date": "today" },
-    { "message": "learn: LangGraph for production agentic pipelines", "date": "this week" },
-    { "message": "release: LapScore, a privacy-first PC health monitor", "date": "last month" },
-    { "message": "init: started automating workflows with Deluge + SQL", "date": "Dec 2024" }
+    { "message": "perf: compress ScriptReel demo assets", "date": "Dec 13" },
+    { "message": "feat: add ReelDesign workflow and progress visualization", "date": "Dec 11" },
+    { "message": "feat: add voice intake and CRM sync workflow", "date": "Dec 08" },
+    { "message": "fix: improve evidence quote matching in CandidateLens", "date": "Nov 24" }
+  ],
+
+  "achievements": [
+    "B.E. in Artificial Intelligence & Data Science — SPPU — CGPA 8.73",
+    "PwC Forage Power BI Job Simulation",
+    "SQL certification",
+    "Python certification",
+    "Data Science using Python & R certification",
+    "Data Visualisation with Power BI certification"
   ],
 
   "stack": [
-    { "name": "n8n", "icon": "n8n" },
-    { "name": "Vapi", "icon": "vapi" },
-    { "name": "ElevenLabs", "icon": "elevenlabs" },
-    { "name": "OpenAI", "icon": "openai", "initials": "AI" },
-    { "name": "Claude", "icon": "claude" },
-    { "name": "Gemini", "icon": "googlegemini" },
-    { "name": "Python", "icon": "python" },
-    { "name": "TypeScript", "icon": "typescript" },
-    { "name": "React", "icon": "react" },
-    { "name": "Next.js", "icon": "nextdotjs" },
-    { "name": "FastAPI", "icon": "fastapi" },
-    { "name": "Supabase", "icon": "supabase" },
-    { "name": "PostgreSQL", "icon": "postgresql" },
-    { "name": "Docker", "icon": "docker" },
-    { "name": "Three.js", "icon": "threedotjs" },
-    { "name": "Electron", "icon": "electron" }
+    { "name": "OpenAI", "icon": "openai", "group": "AI & Voice" },
+    { "name": "Gemini", "icon": "googlegemini", "group": "AI & Voice" },
+    { "name": "Claude", "icon": "anthropic", "group": "AI & Voice" },
+    { "name": "Vapi", "icon": "initials", "initials": "VA", "group": "AI & Voice" },
+    { "name": "ElevenLabs", "icon": "initials", "initials": "EL", "group": "AI & Voice" },
+    { "name": "n8n", "icon": "n8n", "group": "Automation" },
+    { "name": "TypeScript", "icon": "typescript", "group": "Frontend" },
+    { "name": "React", "icon": "react", "group": "Frontend" },
+    { "name": "Next.js", "icon": "nextdotjs", "group": "Frontend" },
+    { "name": "Vite", "icon": "vite", "group": "Frontend" },
+    { "name": "Tailwind CSS", "icon": "tailwindcss", "group": "Frontend" },
+    { "name": "Python", "icon": "python", "group": "Backend & Data" },
+    { "name": "Supabase", "icon": "supabase", "group": "Backend & Data" },
+    { "name": "PostgreSQL", "icon": "postgresql", "group": "Backend & Data" },
+    { "name": "SQLite", "icon": "sqlite", "group": "Backend & Data" },
+    { "name": "Electron", "icon": "electron", "group": "Desktop" }
   ],
 
   "projects": [
     {
       "name": "scriptreel-ai-documentary-maker",
       "url": "https://github.com/0xbeastano/scriptreel-ai-documentary-maker",
-      "description": "AI documentary maker that turns a script into a narrated, edited documentary video.",
-      "language": "TypeScript",
-      "tags": ["ai-video", "llm", "tts"]
-    },
-    {
-      "name": "wylth-second-brain",
-      "url": "https://github.com/0xbeastano/wylth-second-brain",
-      "description": "AI second brain that captures notes, links and ideas and lets you search them in plain language.",
-      "language": "TypeScript",
-      "tags": ["second-brain", "rag", "llm"]
+      "description": "Python pipeline that turns scripts into narrated videos, Shorts, captions, storyboards, and motion graphics.",
+      "language": "Python",
+      "tags": ["ai-video", "automation", "tts"]
     },
     {
       "name": "copydeck",
       "url": "https://github.com/0xbeastano/copydeck",
-      "description": "AI copywriting SaaS that turns a brief into a full marketing copy deck in minutes.",
+      "description": "TypeScript Chrome extension that stores prompts locally and inserts them into supported AI chat pages.",
       "language": "TypeScript",
-      "tags": ["saas", "supabase", "llm"]
+      "tags": ["chrome-extension", "local-first", "prompts"]
     },
     {
       "name": "lapscore",
       "url": "https://github.com/0xbeastano/lapscore",
-      "description": "Local-only Windows app that tracks battery life in years and AI-session load. No cloud, no account.",
+      "description": "JavaScript desktop and web app for laptop health, battery condition, thermal monitoring, and local AI-session load.",
       "language": "JavaScript",
-      "tags": ["electron", "privacy"]
+      "tags": ["desktop-app", "battery-health", "privacy"]
+    },
+    {
+      "name": "CandidateLens",
+      "url": "https://github.com/0xbeastano/CandidateLens",
+      "description": "TypeScript prototype that compares resume text with a calibrated rubric and verifies AI-generated evidence quotes.",
+      "language": "TypeScript",
+      "tags": ["ai-evaluation", "resume-review", "prototype"]
+    },
+    {
+      "name": "second-brain-os-system",
+      "url": "https://github.com/0xbeastano/second-brain-os-system",
+      "description": "JavaScript and Python toolkit for a local knowledge base, reel-generation workflows, and a browser-based visualization.",
+      "language": "JavaScript",
+      "tags": ["agentic-workflows", "knowledge-base", "video-generation"]
+    },
+    {
+      "name": "Alyson-CEO-Dashboard",
+      "url": "https://github.com/0xbeastano/Alyson-CEO-Dashboard",
+      "description": "TypeScript dashboard for call logs, leads, and appointments, with an exported n8n voice-intake workflow.",
+      "language": "TypeScript",
+      "tags": ["voice-ai", "n8n", "dashboard"]
     }
   ],
 

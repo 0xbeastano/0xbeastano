@@ -67,7 +67,9 @@ function card(W, H, t, body, sample = false) {
 @keyframes show{0%{opacity:0}5%,86%{opacity:1}94%,100%{opacity:0}}
 @keyframes draw{0%{stroke-dashoffset:1}25%,86%{stroke-dashoffset:0}94%,100%{stroke-dashoffset:1}}
 @keyframes sweep{0%,24%{opacity:0;transform:translateX(0)}26%{opacity:1}44%{opacity:1;transform:translateX(1100px)}46%,100%{opacity:0;transform:translateX(1100px)}}
-@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+@keyframes role-glow{0%,100%{opacity:.3}50%{opacity:.75}}
+.role-glow{animation:role-glow 3.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.a,.role-glow{animation:none!important}.role-glow{opacity:.58}}
 </style>
 <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="${t.card}" stroke="${t.border}"/>
 ${body}
@@ -319,12 +321,15 @@ function header(t, face) {
       clip += `<rect ${sq}/>`;
     }
   }
-  b += `<defs><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="nc">${clip}</clipPath></defs>`;
+  b += `<defs><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="roleGlow"><feGaussianBlur stdDeviation="2.5"/></filter><clipPath id="nc">${clip}</clipPath></defs>`;
   b += `<g clip-path="url(#nc)"><rect class="a sweep" x="${nx - 240}" y="${ny}" width="200" height="${rows * cell}" fill="url(#sw)" opacity="0"/></g>`;
 
   const ty = ny + rows * cell + 40;
+  const roleWidth = Math.min(770, cfg.role.length * 12.5);
   b += `<text x="${nx}" y="50" font-size="16" fill="${t.sub}" xml:space="preserve"><tspan fill="${t.accent}">$</tspan> whoami  <tspan fill="${t.accent}">@${esc(cfg.username)}</tspan></text>`;
   b += `<text x="${nx}" y="${ty}" font-size="21" font-weight="700" fill="${t.text}">${esc(cfg.role)}</text>`;
+  b += `<rect class="role-glow" x="${nx}" y="${ty + 7}" width="${roleWidth}" height="3" rx="1.5" fill="${t.accent}" filter="url(#roleGlow)"/>`;
+  b += `<rect x="${nx}" y="${ty + 8}" width="${roleWidth}" height="1.5" rx=".75" fill="${t.accent}" opacity=".72"/>`;
   b += `<text x="${nx}" y="${ty + 32}" font-size="16" fill="${t.sub}">// ${esc(cfg.location)}</text>`;
   return card(W, H, t, b);
 }
@@ -345,13 +350,39 @@ function about(t) {
   return card(W, H, t, b);
 }
 
+function achievements(t) {
+  const items = cfg.achievements || [], W = 1280, pad = 48, gap = 48, rowH = 64, top = 88;
+  const columns = 2, colW = (W - pad * 2 - gap) / columns, rows = Math.ceil(items.length / columns);
+  const H = top + rows * rowH + 20;
+  const shades = ramp(t.squares.slice(1), 5);
+  let b = title(t, 40, 50, 'achievements', `// ${items.length} verifiable credentials`);
+  b += `<line x1="1" y1="58" x2="${W - 1}" y2="58" stroke="${t.border}"/>`;
+  items.forEach((item, i) => {
+    const col = i % columns, row = Math.floor(i / columns), x = pad + col * (colW + gap), y = top + row * rowH;
+    for (let k = 0; k < 4; k++) {
+      const sx = x + (k % 2) * 11, sy = y + 8 + Math.floor(k / 2) * 11;
+      b += `<rect x="${sx}" y="${sy}" width="8" height="8" rx="1.5" fill="${shades[(i + k) % shades.length]}"/>`;
+    }
+    wrap(item, 48).slice(0, 2).forEach((line, k) => {
+      b += `<text x="${x + 32}" y="${y + 17 + k * 20}" font-size="15" fill="${t.text}">${esc(line)}</text>`;
+    });
+  });
+  return card(W, H, t, b);
+}
+
 function stack(t) {
-  const items = cfg.stack, per = 8, gap = 16, pad = 40, W = 1280;
-  const tw = (W - pad * 2 - gap * (per - 1)) / per, th = 120, rows = Math.ceil(items.length / per), H = 84 + rows * (th + gap) + 20;
-  let b = title(t, 40, 50, 'stack', `// ${items.length} tools I ship with`);
-  items.forEach((it, i) => {
-    const x = pad + (i % per) * (tw + gap), y = 76 + Math.floor(i / per) * (th + gap);
-    b += `<g class="a flip"${d(0.2 + i * 0.16)}><rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="12" fill="${t.squares[0]}" stroke="${t.border}"/>${icon(it, x + tw / 2 - 21, y + 22, 42, t.text)}<text x="${x + tw / 2}" y="${y + th - 20}" text-anchor="middle" font-size="14" fill="${t.text}">${esc(it.name)}</text></g>`;
+  const items = cfg.stack, groups = [...new Set(items.map(it => it.group || 'Other'))];
+  const per = 5, gap = 14, pad = 40, W = 1280, th = 72, rowH = 112;
+  const tw = (W - pad * 2 - gap * (per - 1)) / per, H = 82 + groups.length * rowH + 18;
+  let b = title(t, 40, 50, 'stack', `// ${items.length} tools I use across projects`);
+  groups.forEach((group, groupIndex) => {
+    const groupItems = items.filter(it => (it.group || 'Other') === group);
+    const y = 78 + groupIndex * rowH;
+    b += `<text x="${pad}" y="${y + 16}" font-size="14" font-weight="700" fill="${t.accent}">${esc(group)}</text>`;
+    groupItems.forEach((it, i) => {
+      const x = pad + i * (tw + gap), tileY = y + 25;
+      b += `<g class="a flip"${d(0.2 + groupIndex * 0.2 + i * 0.12)}><rect x="${x}" y="${tileY}" width="${tw}" height="${th}" rx="10" fill="${t.squares[0]}" stroke="${t.border}"/>${icon(it, x + tw / 2 - 14, tileY + 7, 28, t.text)}<text x="${x + tw / 2}" y="${tileY + 61}" text-anchor="middle" font-size="13" fill="${t.text}">${esc(it.name)}</text></g>`;
+    });
   });
   return card(W, H, t, b);
 }
@@ -482,7 +513,7 @@ function footer(t) {
 const data = loadData();
 const face = await loadFace();
 const cards = {
-  header: t => header(t, face), about, stack,
+  header: t => header(t, face), about, achievements, stack,
   stats: t => stats(t, data), languages: t => languages(t, data), streak: t => streak(t, data),
   'projects-head': projectsHead, footer,
 };
@@ -499,12 +530,13 @@ function layout(img) {
   return [
     img('header', `${cfg.name}: ${cfg.role}`, '100%'),
     img('about', 'About me as a git log', '100%'),
+    img('achievements', 'Education, simulation, and certifications', '100%'),
     img('stack', `Stack: ${cfg.stack.map(s => s.name).join(', ')}`, '100%'),
     img('stats', 'GitHub stats', '49%') + '\n' + img('languages', 'Top languages', '49%'),
     img('streak', 'Contribution streak', '100%'),
     img('projects-head', 'Projects', '100%'),
     cfg.projects.map((p, i) => a(p.url, img(`project-${i + 1}`, `${p.name}: ${p.description}`, '49%'))).join('\n'),
-    cfg.links.map((l, i) => a(l.url, img(`link-${i + 1}`, l.label, '23%'))).join('\n'),
+    cfg.links.map((l, i) => a(l.url, img(`link-${i + 1}`, l.label, '49%'))).join('\n'),
     img('footer', 'git push origin main: Everything up-to-date', '100%'),
   ].join('\n');
 }
@@ -513,6 +545,8 @@ const readme = `<!-- Generated by profile/render.mjs. Edit profile/config.json i
 <div align="center">
 ${layout((n, alt, w) => `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${n}-dark.svg"><img src="profile/cards/${n}-light.svg" alt="${esc(alt)}" width="${w}"></picture>`)}
 </div>
+
+${cfg.links.map(l => `[${l.label}](${l.url})`).join(' · ')}
 `;
 fs.writeFileSync(path.join(ROOT, 'README.md'), readme);
 
