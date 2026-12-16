@@ -161,21 +161,120 @@ async function loadFace() {
   const lo = fg.length ? Math.min(...fg) : 0, hi = fg.length ? Math.max(...fg) : 255, span = Math.max(1, hi - lo);
   return lum.map(l => ({ bg: isBg(l), v: (l - lo) / span }));
 }
+/* ---------- pixel aquarium (header art) ---------- */
+const FISH = {
+  big: [
+    ['......44...',
+     '4...444444.',
+     '44.43333334',
+     '44433333e34',
+     '44.42222234',
+     '4...444444.',
+     '......44...'],
+    ['......44...',
+     '....444444.',
+     '4..43333334',
+     '44433333e34',
+     '4..42222234',
+     '....444444.',
+     '......44...'],
+  ],
+  small: [
+    ['3.333.', '3322e3', '3.333.'],
+    ['..333.', '3322e3', '..333.'],
+  ],
+};
+const mirror = rows => rows.map(r => [...r].reverse().join(''));
 
+function aquarium(t) {
+  const N = 40, cs = 9, fx = 50, fy = 30, S = 7.5, sq = t.squares, R = rng(11);
+  const col = ch => ({ 1: sq[1], 2: sq[2], 3: sq[3], 4: sq[4], e: t.card })[ch];
+  const cell = (c, r, fill) => `<rect x="${fx + c * cs}" y="${fy + r * cs}" width="${S}" height="${S}" rx="1.6" fill="${fill}"/>`;
+  let css = `.m{animation-iteration-count:infinite}
+@keyframes fa{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes fb{0%,49.9%{opacity:0}50%,100%{opacity:1}}
+@keyframes bob{0%,49.9%{transform:translateY(0)}50%,100%{transform:translateY(-${cs}px)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}8%,85%{opacity:1}100%{transform:translateY(-${26 * cs}px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.m{animation:none!important}}`;
+  let b = '';
+
+  // water, surface line, sand
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    let fill = sq[0];
+    if (r === 0) fill = sq[1];
+    else if (r >= 37) fill = R() < 0.5 ? sq[1] : sq[2];
+    else if (r === 36 && R() < 0.5) fill = sq[1];
+    b += cell(c, r, fill);
+  }
+  // rocks
+  [[3, 36], [4, 35], [5, 35], [4, 34], [5, 36], [6, 36], [27, 36], [27, 35], [28, 35], [29, 35], [28, 34], [30, 36]]
+    .forEach(([c, r]) => { b += cell(c, r, sq[3]); });
+
+  // rippling surface
+  let wa = '', wb = '';
+  for (let c = 0; c < N; c++) { if (c % 4 === 0) wa += cell(c, 1, sq[2]); if (c % 4 === 2) wb += cell(c, 1, sq[2]); }
+  b += `<g class="m" style="animation:fa 1.6s infinite">${wa}</g><g class="m" opacity="0" style="animation:fb 1.6s infinite">${wb}</g>`;
+
+  // swaying seaweed [base column, height]
+  for (const [c0, h] of [[8, 12], [11, 8], [22, 14], [34, 10]]) {
+    let A = '', B = '';
+    for (let k = 0; k < h; k++) {
+      const r = 36 - k, z = Math.floor(k / 3) % 2, fill = k % 3 === 2 ? sq[4] : sq[3];
+      A += cell(c0 + (k > 2 ? z : 0), r, fill);
+      B += cell(c0 + (k > 2 ? 1 - z : 0), r, fill);
+    }
+    b += `<g class="m" style="animation:fa 2.4s infinite">${A}</g><g class="m" opacity="0" style="animation:fb 2.4s infinite">${B}</g>`;
+  }
+
+  // everything that moves stays inside the tank
+  b += `<defs><clipPath id="tank"><rect x="${fx}" y="${fy}" width="${N * cs}" height="${N * cs}"/></clipPath></defs><g clip-path="url(#tank)">`;
+
+  // bubbles [column, seconds, delay]
+  for (const [c, dur, del] of [[9, 6, 0], [9, 7, -2.5], [23, 5.5, -1], [23, 6.5, -4], [35, 8, -3], [17, 7, -5]])
+    b += `<g class="m" style="animation:rise ${dur}s steps(26) ${del}s infinite">${cell(c, 33, sq[2])}</g>`;
+
+  // fish: row, direction (1 = right, -1 = left), resting column, speed, start offset
+  const fishes = [
+    { s: 'big', r: 12, dir: 1, rest: 14, dur: 14, del: -4 },
+    { s: 'big', r: 22, dir: -1, rest: 20, dur: 18, del: -11 },
+    { s: 'small', r: 6, dir: -1, rest: 6, dur: 9, del: -2 },
+    { s: 'small', r: 29, dir: 1, rest: 3, dur: 11, del: -7 },
+    { s: 'small', r: 31, dir: 1, rest: 8, dur: 11, del: -7.6 },
+  ];
+  fishes.forEach((f, i) => {
+    const frames = FISH[f.s].map(fr => (f.dir < 0 ? mirror(fr) : fr));
+    const w = frames[0][0].length;
+    const draw = fr => fr.map((row, rr) => [...row].map((ch, cc) => (ch === '.' ? '' : cell(f.rest + cc, f.r + rr, col(ch)))).join('')).join('');
+    const from = f.dir > 0 ? -(f.rest + w) : N - f.rest;
+    const to = f.dir > 0 ? N - f.rest : -(f.rest + w);
+    css += `@keyframes sw${i}{from{transform:translateX(${from * cs}px)}to{transform:translateX(${to * cs}px)}}`;
+    b += `<g class="m" style="animation:sw${i} ${f.dur}s steps(${Math.abs(to - from)}) ${f.del}s infinite">`
+      + `<g class="m" style="animation:bob ${r2(1.4 + i * 0.3)}s ${r2(-i * 0.5)}s infinite">`
+      + `<g class="m" style="animation:fa .5s infinite">${draw(frames[0])}</g>`
+      + `<g class="m" opacity="0" style="animation:fb .5s infinite">${draw(frames[1])}</g></g></g>`;
+  });
+  b += '</g>';
+
+  return `<style>${css}</style>${b}`;
+}
 /* ---------- cards ---------- */
 function header(t, face) {
   const W = 1280, H = 420, N = 40, cs = 9, fx = 50, fy = 30;
   const shades = ramp(t.squares.slice(1), 7);
   let b = '';
-  face.forEach((p, i) => {
-    const r = Math.floor(i / N), c = i % N, x = fx + c * cs, y = fy + r * cs;
-    const sq = `x="${x}" y="${y}" width="7.5" height="7.5" rx="1.6"`;
-    b += `<rect ${sq} fill="${t.squares[0]}"/>`;
-    if (!p.bg) {
-      const lvl = Math.round((t.mode === 'light' ? 1 - p.v : p.v) * 6);
-      b += `<rect class="a pop"${d((r + c) * 0.025)} ${sq} fill="${shades[lvl]}"/>`;
-    }
-  });
+    if (cfg.headerArt === 'aquarium') {
+    b += aquarium(t);
+  } else {
+    face.forEach((p, i) => {
+      const r = Math.floor(i / N), c = i % N, x = fx + c * cs, y = fy + r * cs;
+      const sq = `x="${x}" y="${y}" width="7.5" height="7.5" rx="1.6"`;
+      b += `<rect ${sq} fill="${t.squares[0]}"/>`;
+      if (!p.bg) {
+        const lvl = Math.round((t.mode === 'light' ? 1 - p.v : p.v) * 6);
+        b += `<rect class="a pop"${d((r + c) * 0.025)} ${sq} fill="${shades[lvl]}"/>`;
+      }
+    });
+  }
 
   const name = (cfg.name || '').toUpperCase().slice(0, 8);
   const cols = Math.max(1, name.length) * 6 + 1, rows = 9, nx = 470, ny = 70;
