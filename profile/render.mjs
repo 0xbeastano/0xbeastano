@@ -161,100 +161,126 @@ async function loadFace() {
   const lo = fg.length ? Math.min(...fg) : 0, hi = fg.length ? Math.max(...fg) : 255, span = Math.max(1, hi - lo);
   return lum.map(l => ({ bg: isBg(l), v: (l - lo) / span }));
 }
-/* ---------- pixel aquarium (header art) ---------- */
-const FISH = {
-  big: [
-    ['......44...',
-     '4...444444.',
-     '44.43333334',
-     '44433333e34',
-     '44.42222234',
-     '4...444444.',
-     '......44...'],
-    ['......44...',
-     '....444444.',
-     '4..43333334',
-     '44433333e34',
-     '4..42222234',
-     '....444444.',
-     '......44...'],
-  ],
-  small: [
-    ['3.333.', '3322e3', '3.333.'],
-    ['..333.', '3322e3', '..333.'],
-  ],
-};
-const mirror = rows => rows.map(r => [...r].reverse().join(''));
+/* ---------- pixel aquarium v2: fine pixels + smooth 60fps motion ---------- */
+function fishCells(L, H) {
+  // A right-facing fish built from cells: body ellipse, forked tail, dorsal fin, stripes, eye.
+  const tailW = Math.max(3, Math.round(L * 0.28));
+  const bx0 = tailW, bw = L - tailW;
+  const cx = bx0 + bw / 2 - 0.5, cy = (H - 1) / 2, rx = bw / 2, ry = H / 2;
+  const inBody = (c, r) => c >= bx0 && ((c - cx) / rx) ** 2 + ((r - cy) / ry) ** 2 <= 1;
+  const cells = [];
+  const s1 = bx0 + bw * 0.42, s2 = bx0 + bw * 0.7, sw = Math.max(0.6, L * 0.03);
+
+  for (let r = 0; r < H; r++) for (let c = bx0; c < L; c++) {
+    if (!inBody(c, r)) continue;
+    const edge = !inBody(c - 1, r) || !inBody(c + 1, r) || !inBody(c, r - 1) || !inBody(c, r + 1);
+    const ny = (r - cy) / ry;
+    let lvl = edge || ny < -0.35 ? 4 : ny > 0.4 ? 2 : 3;
+    if (!edge && (Math.abs(c - s1) < sw || Math.abs(c - s2) < sw)) lvl = 1;
+    cells.push({ c, r, lvl, part: 'body' });
+  }
+  // forked tail
+  for (let c = 0; c <= tailW; c++) {
+    const spread = ((tailW - c) / tailW) * (H / 2) + 0.6;
+    for (let r = 0; r < H; r++) {
+      const dr = Math.abs(r - cy);
+      if (dr > spread || inBody(c, r)) continue;
+      if (c < tailW * 0.4 && dr < spread * 0.4) continue;
+      cells.push({ c, r, lvl: dr > spread - 1.2 ? 4 : 3, part: 'tail' });
+    }
+  }
+  // dorsal fin
+  const fs = Math.round(bx0 + bw * 0.25), fe = Math.round(bx0 + bw * 0.6);
+  for (let c = fs; c <= fe; c++) {
+    let top = 0;
+    while (top < H && !inBody(c, top)) top++;
+    const fh = Math.round(H * 0.3 * (c - fs) / Math.max(1, fe - fs));
+    for (let k = 1; k <= fh; k++) cells.push({ c, r: top - k, lvl: 4, part: 'body' });
+  }
+  // eye
+  const ex = Math.round(bx0 + bw * 0.76), ey = Math.round(cy - ry * 0.3);
+  const eye = H >= 8 ? [[ex, ey, 'e'], [ex + 1, ey, 'e'], [ex, ey + 1, 'e'], [ex + 1, ey + 1, 'p']] : [[ex, ey, 'e']];
+  for (const [c, r, l] of eye) { const hit = cells.find(x => x.c === c && x.r === r); if (hit) hit.lvl = l; }
+  return { cells, L, H };
+}
 
 function aquarium(t) {
-  const N = 40, cs = 9, fx = 50, fy = 30, S = 7.5, sq = t.squares, R = rng(11);
-  const col = ch => ({ 1: sq[1], 2: sq[2], 3: sq[3], 4: sq[4], e: t.card })[ch];
-  const cell = (c, r, fill) => `<rect x="${fx + c * cs}" y="${fy + r * cs}" width="${S}" height="${S}" rx="1.6" fill="${fill}"/>`;
+  const N = 80, cs = 4.5, S = 3.6, fx = 50, fy = 30, W = N * cs, sq = t.squares, R = rng(11);
+  const cell = (c, r, fill) => `<rect x="${r2(fx + c * cs)}" y="${r2(fy + r * cs)}" width="${S}" height="${S}" rx="0.8" fill="${fill}"/>`;
+  const sandTop = c => Math.round(70 + 2 * Math.sin(c / 9) + Math.sin(c / 3.7));
+  const color = l => (l === 'e' ? t.card : l === 'p' ? t.text : sq[l]);
+
   let css = `.m{animation-iteration-count:infinite}
-@keyframes fa{0%,49.9%{opacity:1}50%,100%{opacity:0}}
-@keyframes fb{0%,49.9%{opacity:0}50%,100%{opacity:1}}
-@keyframes bob{0%,49.9%{transform:translateY(0)}50%,100%{transform:translateY(-${cs}px)}}
-@keyframes rise{0%{transform:translateY(0);opacity:0}8%,85%{opacity:1}100%{transform:translateY(-${26 * cs}px);opacity:0}}
+@keyframes sway{from{transform:skewX(-7deg)}to{transform:skewX(7deg)}}
+@keyframes bob{from{transform:translateY(-${r2(cs * 1.5)}px)}to{transform:translateY(${r2(cs * 1.5)}px)}}
+@keyframes flap{from{transform:skewY(16deg) scaleX(.8)}to{transform:skewY(-16deg) scaleX(1)}}
+@keyframes ray{from{opacity:.2}to{opacity:.75}}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}25%{transform:translate(${cs}px,-${15 * cs}px)}50%{transform:translate(-${cs}px,-${30 * cs}px)}75%{transform:translate(${cs}px,-${45 * cs}px)}90%{opacity:1}100%{transform:translate(0,-${60 * cs}px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.m{animation:none!important}}`;
-  let b = '';
 
-  // water, surface line, sand
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    let fill = sq[0];
-    if (r === 0) fill = sq[1];
-    else if (r >= 37) fill = R() < 0.5 ? sq[1] : sq[2];
-    else if (r === 36 && R() < 0.5) fill = sq[1];
-    b += cell(c, r, fill);
-  }
-  // rocks
-  [[3, 36], [4, 35], [5, 35], [4, 34], [5, 36], [6, 36], [27, 36], [27, 35], [28, 35], [29, 35], [28, 34], [30, 36]]
-    .forEach(([c, r]) => { b += cell(c, r, sq[3]); });
+  // water grid as a pattern (cheap: one rect instead of 6,400)
+  const pat = (id, fill) => `<pattern id="${id}" x="${fx}" y="${fy}" width="${cs}" height="${cs}" patternUnits="userSpaceOnUse"><rect width="${S}" height="${S}" rx="0.8" fill="${fill}"/></pattern>`;
+  let b = `<defs>${pat('wg', sq[0])}${pat('rp', sq[1])}<clipPath id="tank"><rect x="${fx}" y="${fy}" width="${W}" height="${W}"/></clipPath></defs>`;
+  b += `<rect x="${fx}" y="${fy}" width="${W}" height="${W}" fill="url(#wg)"/><g clip-path="url(#tank)">`;
 
-  // rippling surface
-  let wa = '', wb = '';
-  for (let c = 0; c < N; c++) { if (c % 4 === 0) wa += cell(c, 1, sq[2]); if (c % 4 === 2) wb += cell(c, 1, sq[2]); }
-  b += `<g class="m" style="animation:fa 1.6s infinite">${wa}</g><g class="m" opacity="0" style="animation:fb 1.6s infinite">${wb}</g>`;
+  // surface + pulsing light rays
+  b += `<rect x="${fx}" y="${fy}" width="${W}" height="${2 * cs}" fill="url(#rp)"/>`;
+  for (const [x, w, dur] of [[40, 34, 6], [150, 26, 7.5], [250, 40, 5.5]])
+    b += `<polygon class="m" points="${fx + x},${fy} ${fx + x + w},${fy} ${fx + x + w + 70},${fy + W} ${fx + x + 40},${fy + W}" fill="url(#rp)" style="animation:ray ${dur}s ease-in-out ${r2(-dur * R())}s infinite alternate"/>`;
 
-  // swaying seaweed [base column, height]
-  for (const [c0, h] of [[8, 12], [11, 8], [22, 14], [34, 10]]) {
-    let A = '', B = '';
+  // seaweed, swaying from the base
+  for (const [c0, h, dur] of [[6, 30, 4.5], [14, 20, 3.8], [44, 38, 5.2], [51, 24, 4.2], [73, 32, 4.8]]) {
+    const base = sandTop(c0);
+    let g = '';
     for (let k = 0; k < h; k++) {
-      const r = 36 - k, z = Math.floor(k / 3) % 2, fill = k % 3 === 2 ? sq[4] : sq[3];
-      A += cell(c0 + (k > 2 ? z : 0), r, fill);
-      B += cell(c0 + (k > 2 ? 1 - z : 0), r, fill);
+      const r = base - k, wob = Math.round(Math.sin(k / 4) * 1.5), fill = k % 5 < 2 ? sq[4] : sq[3];
+      g += cell(c0 + wob, r, fill) + cell(c0 + wob + 1, r, fill);
+      if (k % 6 === 3 && k < h - 2) g += cell(c0 + wob + (k % 12 === 3 ? 2 : -1), r, sq[3]);
     }
-    b += `<g class="m" style="animation:fa 2.4s infinite">${A}</g><g class="m" opacity="0" style="animation:fb 2.4s infinite">${B}</g>`;
+    b += `<g class="m" style="transform-box:fill-box;transform-origin:center bottom;animation:sway ${dur}s ease-in-out ${r2(-dur * R())}s infinite alternate">${g}</g>`;
   }
 
-  // everything that moves stays inside the tank
-  b += `<defs><clipPath id="tank"><rect x="${fx}" y="${fy}" width="${N * cs}" height="${N * cs}"/></clipPath></defs><g clip-path="url(#tank)">`;
+  // rocks
+  for (const [rc, rr, rad] of [[10, 69, 5], [17, 70, 3], [58, 68, 6], [66, 70, 3.5]])
+    for (let r = Math.floor(rr - rad); r <= rr + rad; r++) for (let c = Math.floor(rc - rad); c <= rc + rad; c++)
+      if (((c - rc) / rad) ** 2 + ((r - rr) / (rad * 0.75)) ** 2 <= 1) b += cell(c, r, r < rr - rad * 0.3 ? sq[3] : sq[4]);
 
-  // bubbles [column, seconds, delay]
-  for (const [c, dur, del] of [[9, 6, 0], [9, 7, -2.5], [23, 5.5, -1], [23, 6.5, -4], [35, 8, -3], [17, 7, -5]])
-    b += `<g class="m" style="animation:rise ${dur}s steps(26) ${del}s infinite">${cell(c, 33, sq[2])}</g>`;
+  // sand dunes
+  for (let c = 0; c < N; c++) for (let r = sandTop(c); r < N; r++)
+    b += cell(c, r, R() < 0.18 ? sq[3] : R() < 0.55 ? sq[1] : sq[2]);
 
-  // fish: row, direction (1 = right, -1 = left), resting column, speed, start offset
+  // bubbles [column, size, seconds, delay]
+  const ring = [[1, 0], [2, 0], [0, 1], [3, 1], [0, 2], [3, 2], [1, 3], [2, 3]];
+  for (const [c, size, dur, del] of [[8, 1, 6, 0], [8, 4, 7.5, -3], [46, 1, 5.5, -1], [46, 1, 6.5, -4], [45, 4, 8, -6], [74, 1, 7, -2], [30, 1, 6, -5], [62, 4, 9, -1.5]]) {
+    const g = size === 1 ? cell(c, 66, sq[2]) : ring.map(([dc, dr]) => cell(c + dc, 64 + dr, sq[2])).join('');
+    b += `<g class="m" style="animation:rise ${dur}s ease-in-out ${del}s infinite">${g}</g>`;
+  }
+
+  // fish: size (L x H cells), row, seconds per lap, start offset, drift, tail speed
   const fishes = [
-    { s: 'big', r: 12, dir: 1, rest: 14, dur: 14, del: -4 },
-    { s: 'big', r: 22, dir: -1, rest: 20, dur: 18, del: -11 },
-    { s: 'small', r: 6, dir: -1, rest: 6, dur: 9, del: -2 },
-    { s: 'small', r: 29, dir: 1, rest: 3, dur: 11, del: -7 },
-    { s: 'small', r: 31, dir: 1, rest: 8, dur: 11, del: -7.6 },
+    { L: 28, H: 13, y: 24, dur: 24, del: -3, dy: -14, flap: 0.55 },
+    { L: 18, H: 9, y: 46, dur: 17, del: -11, dy: 12, flap: 0.42 },
+    { L: 10, H: 5, y: 58, dur: 13, del: -6, dy: -8, flap: 0.3 },
+    { L: 10, H: 5, y: 62, dur: 13, del: -5.6, dy: -8, flap: 0.3 },
+    { L: 9, H: 5, y: 60, dur: 13, del: -5.2, dy: -8, flap: 0.28 },
+    { L: 8, H: 4, y: 12, dur: 15, del: -9, dy: 6, flap: 0.26 },
   ];
   fishes.forEach((f, i) => {
-    const frames = FISH[f.s].map(fr => (f.dir < 0 ? mirror(fr) : fr));
-    const w = frames[0][0].length;
-    const draw = fr => fr.map((row, rr) => [...row].map((ch, cc) => (ch === '.' ? '' : cell(f.rest + cc, f.r + rr, col(ch)))).join('')).join('');
-    const from = f.dir > 0 ? -(f.rest + w) : N - f.rest;
-    const to = f.dir > 0 ? N - f.rest : -(f.rest + w);
-    css += `@keyframes sw${i}{from{transform:translateX(${from * cs}px)}to{transform:translateX(${to * cs}px)}}`;
-    b += `<g class="m" style="animation:sw${i} ${f.dur}s steps(${Math.abs(to - from)}) ${f.del}s infinite">`
-      + `<g class="m" style="animation:bob ${r2(1.4 + i * 0.3)}s ${r2(-i * 0.5)}s infinite">`
-      + `<g class="m" style="animation:fa .5s infinite">${draw(frames[0])}</g>`
-      + `<g class="m" opacity="0" style="animation:fb .5s infinite">${draw(frames[1])}</g></g></g>`;
+    const { cells, L, H } = fishCells(f.L, f.H);
+    const ox = -L / 2, oy = -H / 2;
+    const rect = x => `<rect x="${r2((x.c + ox) * cs)}" y="${r2((x.r + oy) * cs)}" width="${S}" height="${S}" rx="0.8" fill="${color(x.lvl)}"/>`;
+    const tail = cells.filter(x => x.part === 'tail').map(rect).join('');
+    const body = cells.filter(x => x.part === 'body').map(rect).join('');
+    const half = (L * cs) / 2;
+    const X0 = r2(fx + half + 8 + i * 3), X1 = r2(fx + W - half - 8 - i * 3), Y = r2(fy + f.y * cs), Y2 = r2(Y + f.dy);
+    css += `@keyframes fp${i}{0%{transform:translate(${X0}px,${Y}px) scaleX(1)}45%{transform:translate(${X1}px,${Y2}px) scaleX(1)}50%{transform:translate(${X1}px,${Y2}px) scaleX(-1)}95%{transform:translate(${X0}px,${Y}px) scaleX(-1)}100%{transform:translate(${X0}px,${Y}px) scaleX(1)}}`;
+    b += `<g class="m" transform="translate(${r2((X0 + X1) / 2)} ${Y})" style="animation:fp${i} ${f.dur}s ease-in-out ${f.del}s infinite">`
+      + `<g class="m" style="animation:bob ${r2(2.4 + i * 0.4)}s ease-in-out ${r2(-i * 0.7)}s infinite alternate">`
+      + `<g class="m" style="transform-box:fill-box;transform-origin:right center;animation:flap ${f.flap}s ease-in-out infinite alternate">${tail}</g>`
+      + `${body}</g></g>`;
   });
-  b += '</g>';
 
+  b += '</g>';
   return `<style>${css}</style>${b}`;
 }
 /* ---------- cards ---------- */
